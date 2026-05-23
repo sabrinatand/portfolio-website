@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VerifyChain — Case Study · Sabrina</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --coral:#FF6B5B;--yellow:#FFD166;--teal:#06D6A0;--purple:#7B5EA7;
+  --navy:#0D0D2B;--offwhite:#FAFAF7;--muted:#6b6b8a;--border:#e8e8f0;
+  --card:#fff;--brand:#07111F;--accent:#3B82F6;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--offwhite);color:var(--navy);overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(250,250,247,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav-logo{font-weight:700;font-size:1rem;color:var(--navy);text-decoration:none}
+.nav-logo span{color:var(--coral)}
+.nav-back{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-back:hover{color:var(--coral)}
+
+.hero{min-height:56vh;display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 3rem 4rem;background:var(--brand);position:relative;overflow:hidden}
+.hero-blob{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(59,130,246,.2),transparent 70%);top:-100px;right:-100px;pointer-events:none;animation:blobFloat 8s ease-in-out infinite alternate}
+.hero-blob2{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,91,.12),transparent 70%);bottom:-50px;left:10%;pointer-events:none;animation:blobFloat 10s ease-in-out infinite alternate-reverse}
+@keyframes blobFloat{from{transform:translate(0,0) scale(1)}to{transform:translate(20px,25px) scale(1.08)}}
+.hero-label{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:100px;padding:.35rem 1rem;font-size:.75rem;font-weight:600;color:rgba(255,255,255,.7);letter-spacing:.08em;text-transform:uppercase;margin-bottom:1.5rem;width:fit-content;opacity:0;animation:fadeUp .5s .2s ease forwards}
+.hero h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:700;color:#fff;letter-spacing:-1.5px;line-height:1.1;max-width:700px;margin-bottom:1rem;opacity:0;animation:fadeUp .5s .4s ease forwards}
+.hero h1 em{color:#60A5FA;font-style:normal}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,.6);max-width:500px;line-height:1.65;margin-bottom:2rem;opacity:0;animation:fadeUp .5s .6s ease forwards}
+.hero-chips{display:flex;flex-wrap:wrap;gap:.5rem;opacity:0;animation:fadeUp .5s .8s ease forwards}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:100px;padding:.3rem .85rem;font-size:.78rem;font-weight:500;color:rgba(255,255,255,.75)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+main{max-width:820px;margin:0 auto;padding:4rem 2rem 6rem}
+
+.section{margin-bottom:3.5rem}
+.section-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem}
+.section-eyebrow::before{content:'';display:block;width:20px;height:2px;background:var(--accent);border-radius:1px}
+.section h2{font-size:clamp(1.4rem,3vw,1.9rem);font-weight:700;color:var(--navy);letter-spacing:-1px;line-height:1.2;margin-bottom:1rem}
+.section p{font-size:.95rem;color:var(--muted);line-height:1.75;margin-bottom:.85rem}
+.section p:last-child{margin-bottom:0}
+
+.callout{background:var(--card);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;padding:1rem 1.25rem;font-size:.9rem;color:var(--navy);line-height:1.6;margin:1.25rem 0;font-weight:500}
+
+.role-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-top:1.25rem}
+.role-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.25rem;transition:transform .2s,border-color .2s,box-shadow .2s}
+.role-card:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 10px 30px rgba(59,130,246,.1)}
+.role-card-icon{font-size:1.4rem;margin-bottom:.6rem}
+.role-card-title{font-weight:700;font-size:.88rem;color:var(--navy);margin-bottom:.35rem}
+.role-card-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+
+.process-steps{display:flex;flex-direction:column;gap:0;margin-top:1.25rem}
+.step{display:grid;grid-template-columns:48px 1fr;gap:1.25rem;align-items:start;padding:1.25rem 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step:hover .step-num{background:var(--accent);transform:scale(1.08)}
+.step-num{width:44px;height:44px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;flex-shrink:0;transition:background .25s,transform .25s}
+.step-title{font-weight:700;font-size:.92rem;color:var(--navy);margin-bottom:.3rem}
+.step-desc{font-size:.84rem;color:var(--muted);line-height:1.65}
+
+/* FEATURE CARDS */
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1.25rem}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.25rem;transition:transform .2s,border-color .2s,box-shadow .2s}
+.feature-card:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 30px rgba(59,130,246,.08)}
+.feature-icon{font-size:1.5rem;margin-bottom:.65rem}
+.feature-title{font-weight:700;font-size:.88rem;color:var(--navy);margin-bottom:.35rem}
+.feature-desc{font-size:.78rem;color:var(--muted);line-height:1.5}
+
+/* IMAGE GRID */
+.img-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.25rem}
+.img-grid img{width:100%;border-radius:12px;border:1px solid var(--border);display:block;cursor:zoom-in;transition:transform .3s}
+.img-grid img:hover{transform:scale(1.02)}
+.img-grid.single{grid-template-columns:1fr}
+.img-caption{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.4rem}
+
+.outcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin-top:1.25rem}
+.outcome-card{background:var(--navy);border-radius:16px;padding:1.25rem;text-align:center;transition:transform .2s,box-shadow .2s}
+.outcome-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(13,13,43,.2)}
+.outcome-num{font-size:2rem;font-weight:700;color:#60A5FA;margin-bottom:.25rem}
+.outcome-label{font-size:.78rem;color:rgba(255,255,255,.5);line-height:1.4}
+
+.learning-list{display:flex;flex-direction:column;gap:.75rem;margin-top:1.25rem}
+.learning-item{display:flex;gap:.75rem;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem;transition:border-color .2s,transform .2s}
+.learning-item:hover{border-color:var(--accent);transform:translateX(4px)}
+.learning-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:5px}
+.learning-text{font-size:.85rem;color:var(--muted);line-height:1.6}
+
+.project-links{display:flex;gap:1rem;flex-wrap:wrap;margin-top:2rem}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:.8rem 1.8rem;border-radius:100px;font-size:.875rem;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.btn-dark{background:var(--navy);color:#fff}
+.btn-blue{background:#3B82F6;color:#fff}
+.btn-outline{background:transparent;color:var(--navy);border:2px solid var(--border)}
+.btn-outline:hover{border-color:var(--navy)}
+
+.divider{height:1px;background:var(--border);margin:2.5rem 0}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* LIGHTBOX */
+.lightbox-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;cursor:pointer;backdrop-filter:blur(4px);align-items:center;justify-content:center}
+.lightbox-overlay.active{display:flex}
+.lightbox-overlay img{max-width:92vw;max-height:88vh;border-radius:12px;object-fit:contain}
+.lightbox-close{position:fixed;top:1.5rem;right:1.5rem;background:rgba(255,255,255,.15);border:none;color:#fff;width:40px;height:40px;border-radius:50%;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem}
+  .hero{padding:6rem 1.5rem 3rem}
+  main{padding:3rem 1.5rem 5rem}
+  .step{grid-template-columns:36px 1fr}
+  .step-num{width:36px;height:36px;font-size:.78rem}
+  .img-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">sabrina<span>.</span>tan</a>
+  <a href="index.html" class="nav-back">← Back to Portfolio</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-blob"></div>
+  <div class="hero-blob2"></div>
+  <div class="hero-label">Case Study · Frontend Development</div>
+  <h1>VerifyChain<br><em>Frontend Dev &amp; Product Thinking</em></h1>
+  <p class="hero-sub">Taking an identity verification startup from a confusing early-stage site to an investor-ready web presence. Marketing site, interactive prototype, auth flows, dashboards, and live verification simulations.</p>
+  <div class="hero-chips">
+    <span class="chip">React</span>
+    <span class="chip">JavaScript</span>
+    <span class="chip">CSS</span>
+    <span class="chip">UI/UX</span>
+    <span class="chip">Product Thinking</span>
+    <span class="chip">Junior Developer</span>
+  </div>
+</div>
+
+<main>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">Overview</div>
+    <h2>What is VerifyChain?</h2>
+    <p>VerifyChain is a Melbourne-based identity verification startup building a platform that lets organisations confirm identity, age, qualifications, and criminal history in minutes, with zero data exposure. The product sits at the intersection of security compliance, government legislation, and identity management.</p>
+    <div class="callout">I came in as a junior developer with a brief to take this from a confusing early-stage website to something investor-ready and demonstrable. The work spanned a full public marketing site and a working prototype of the verification app itself.</div>
+    <div class="role-grid">
+      <div class="role-card">
+        <div class="role-card-icon">⚛️</div>
+        <div class="role-card-title">Frontend Developer</div>
+        <div class="role-card-desc">Built the full React marketing site and app prototype from scratch with no existing component library</div>
+      </div>
+      <div class="role-card">
+        <div class="role-card-icon">🎨</div>
+        <div class="role-card-title">UI Designer</div>
+        <div class="role-card-desc">Designed every screen, component, and interaction with no design team to hand off from</div>
+      </div>
+      <div class="role-card">
+        <div class="role-card-icon">💡</div>
+        <div class="role-card-title">Product Thinker</div>
+        <div class="role-card-desc">Shaped copy, user flows, and product decisions alongside mentor guidance throughout</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">The Challenge</div>
+    <h2>A website that was working against them.</h2>
+    <p>VerifyChain had a website, but it was working against them. The existing site was text-heavy, visually outdated, and built in a way that made the product feel complicated rather than compelling. For a platform selling trust and security to HR managers and compliance officers — people who are already cautious by nature — a confusing first impression was costing them before any conversation even started.</p>
+    <p>The constraints were real too. There was no design team, no dedicated budget for tooling, and no existing component library to build from. Everything had to be conceived and built from scratch, with just one developer and ongoing mentor guidance shaping the direction.</p>
+    <p>The goal wasn't just a prettier website. It was to make someone land on the page and immediately understand what VerifyChain does, why it's different, and what it would feel like to actually use it — without needing to read three paragraphs to get there. That meant rethinking the copy, the structure, the visual language, and building an interactive demonstration that let the product speak for itself.</p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">What I Built</div>
+    <h2>From blank canvas to working product</h2>
+    <div class="process-steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-title">Marketing Site</div>
+          <div class="step-desc">A full multi-page React site covering the homepage, product detail pages, technology section, about page, roadmap, and contact. Copy was rewritten across multiple iterations to remove blockchain jargon and replace it with language that non-technical buyers actually respond to. Every section was aligned to real product positioning: zero-knowledge privacy, zero trust architecture, and industry compliance frameworks including NIST, ISO 27001, TOGAF, SABSA, ISM, and IRAP.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-title">Interactive Security Framework Diagram</div>
+          <div class="step-desc">Built a hub-and-spoke SVG diagram mapping all seven CIA cybersecurity pillars to VerifyChain's specific implementation. Fully interactive with no external libraries — clicking each node reveals an explanation panel. This became one of the most distinctive elements on the site, making the technical architecture feel visual and accessible.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-title">Authentication System</div>
+          <div class="step-desc">Register and login flows with full client-side validation, inline error messages, and localStorage-based session management. Supports two user types — Organisation and Individual — with different post-login experiences for each.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <div class="step-title">Organisation Dashboard</div>
+          <div class="step-desc">A four-section admin panel with working sidebar navigation. Dashboard shows staff verification stats and expiry alerts. Staff view has a full table with status badges and expiry countdowns. Reports view has a compliance summary with a breakdown bar chart. Alerts surface expired and expiring-soon credentials with direct action buttons.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">05</div>
+        <div class="step-body">
+          <div class="step-title">Individual Dashboard</div>
+          <div class="step-desc">A task-focused dashboard showing verification requests from organisations, a product grid to start checks, recent verification history, and a certificates section where completed checks can be downloaded as SVG certificates.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">06</div>
+        <div class="step-body">
+          <div class="step-title">Verification Modal Flows</div>
+          <div class="step-desc">Step-by-step verification flows for each product, opening as modals inside the dashboard. Identity verification includes document upload with photo guidance, a live face capture simulation with a 3-attempt limit and lockout (per Australian legislation), and a verification animation. Working with Children Check has three distinct paths: verify an existing card, renew (redirecting to the government portal), or check application status. Completed checks save to localStorage and appear in history in real time.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">07</div>
+        <div class="step-body">
+          <div class="step-title">Expiry Alert System and Demo Page</div>
+          <div class="step-desc">When a WWCC card expiry date is saved during verification, the dashboard reads it reactively and shows a banner immediately after the modal closes. The banner shifts from yellow to red when fewer than 14 days remain, linking directly to the Service Victoria renewal portal. A public-facing demo page (no login required) shows two full verification flows for prospective clients to explore before signing up.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">Screenshots</div>
+    <h2>A look at what was built</h2>
+    <p>Drop your screenshots in to replace the placeholders below.</p>
+
+    <div class="img-grid">
+      <div>
+        <img src="verifychain/screenshot1.png" alt="Marketing site homepage" onclick="openLightbox(this.src)"/>
+        <p class="img-caption">Marketing site homepage</p>
+      </div>
+      <div>
+        <img src="verifychain/screenshot2.png" alt="Security framework diagram" onclick="openLightbox(this.src)"/>
+        <p class="img-caption">Interactive security framework diagram</p>
+      </div>
+      <div>
+        <img src="verifychain/screenshot3.png" alt="Organisation dashboard" onclick="openLightbox(this.src)"/>
+        <p class="img-caption">Organisation dashboard</p>
+      </div>
+      <div>
+        <img src="verifychain/screenshot4.png" alt="Verification modal flow" onclick="openLightbox(this.src)"/>
+        <p class="img-caption">Verification modal flow</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">Results</div>
+    <h2>What was delivered</h2>
+    <p>A fully deployed React web presence taken from concept to live product, covering both the public marketing site and a working app prototype with real interaction flows.</p>
+
+    <div class="outcome-grid">
+      <div class="outcome-card">
+        <div class="outcome-num">2</div>
+        <div class="outcome-label">User types with distinct experiences</div>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-num">7</div>
+        <div class="outcome-label">Major features built</div>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-num">6+</div>
+        <div class="outcome-label">Marketing pages built</div>
+      </div>
+      <div class="outcome-card">
+        <div class="outcome-num">0</div>
+        <div class="outcome-label">External UI libraries used</div>
+      </div>
+    </div>
+
+    <div class="learning-list" style="margin-top:1.75rem">
+      <div class="learning-item">
+        <div class="learning-dot"></div>
+        <div class="learning-text"><strong>Building this made me think like a product person.</strong> Every component raised questions I had to answer: what does this user need to see here? What happens if they fail the face check three times? Should the renew flow go through our system or straight to government? The answers shaped the code.</div>
+      </div>
+      <div class="learning-item">
+        <div class="learning-dot"></div>
+        <div class="learning-text"><strong>Requirements keep evolving.</strong> Working with a mentor who understood the compliance landscape meant the scope kept shifting. I learned to build flexibly — components that could absorb new flows, CSS that could adapt, state that could be extended without a rewrite.</div>
+      </div>
+      <div class="learning-item">
+        <div class="learning-dot"></div>
+        <div class="learning-text"><strong>A prototype that feels real is worth more than one that looks real.</strong> The expiry alert that fires the moment you close the modal, the history list that updates without a refresh, the lockout after three face capture attempts — none of these were technically necessary for a demo. But they made the product believable. And believable is what gets a client to say yes.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section reveal">
+    <div class="section-eyebrow">Explore</div>
+    <h2>See it live</h2>
+    <div class="project-links">
+      <a href="https://verify-chain.netlify.app/" class="btn btn-blue" target="_blank">↗ Live Site</a>
+      <a href="https://github.com/sabrinatand/verifychain" class="btn btn-dark" target="_blank">GitHub</a>
+      <a href="index.html" class="btn btn-outline">← Back to Portfolio</a>
+    </div>
+  </div>
+
+</main>
+
+<div class="lightbox-overlay" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<script>
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible') })
+},{threshold:.1})
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el))
+
+function openLightbox(src){
+  document.getElementById('lightbox-img').src=src;
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow='';
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeLightbox(); });
+</script>
+</body>
+</html>
